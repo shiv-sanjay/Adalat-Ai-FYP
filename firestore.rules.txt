@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Users Collection
+    match /users/{userId} {
+      function isValidUser(data) {
+        return data.keys().hasAll(['email', 'createdAt']) &&
+               data.email is string &&
+               data.createdAt is timestamp;
+      }
+      
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming()) && 
+                    incoming().email == existing().email;
+      
+      // Subcollections
+      match /chats/{chatId} {
+        function isValidChat(data) {
+          return data.keys().hasAll(['messages', 'createdAt']) &&
+                 data.messages is list &&
+                 data.messages.size() <= 1000;
+        }
+        
+        allow read, write: if isOwner(userId);
+      }
+
+      match /documents/{docId} {
+        function isValidDoc(data) {
+          return data.keys().hasAll(['fileName', 'analysis', 'createdAt']) &&
+                 data.fileName is string &&
+                 data.analysis is string;
+        }
+        
+        allow read, write: if isOwner(userId);
+      }
+
+      match /forms/{formId} {
+        function isValidForm(data) {
+          return data.keys().hasAll(['templateId', 'content', 'createdAt']) &&
+                 data.templateId is string &&
+                 data.content is string;
+        }
+        
+        allow read, write: if isOwner(userId);
+      }
+    }
+  }
+}

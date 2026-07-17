@@ -1,0 +1,80 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Basic information about the user.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "ChatSession": {
+      "title": "Chat Session",
+      "description": "A conversation between the user and the AI.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": { "type": "string", "enum": ["user", "model"] },
+              "content": { "type": "string" },
+              "createdAt": { "type": "string", "format": "date-time" }
+            }
+          }
+        },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messages", "createdAt"]
+    },
+    "LegalDocument": {
+      "title": "Legal Document",
+      "description": "An analyzed legal document.",
+      "type": "object",
+      "properties": {
+        "fileName": { "type": "string" },
+        "fileType": { "type": "string" },
+        "analysis": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fileName", "analysis", "createdAt"]
+    },
+    "LegalForm": {
+      "title": "Legal Form",
+      "description": "A generated legal form/draft.",
+      "type": "object",
+      "properties": {
+        "templateId": { "type": "string" },
+        "details": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["templateId", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile data."
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": "ChatSession",
+      "description": "Chat history for a specific user."
+    },
+    "/users/{userId}/documents/{docId}": {
+      "schema": "LegalDocument",
+      "description": "Stored document analyses."
+    },
+    "/users/{userId}/forms/{formId}": {
+      "schema": "LegalForm",
+      "description": "Stored generated legal forms."
+    }
+  }
+}

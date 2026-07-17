@@ -1,0 +1,8 @@
+{
+  "name": "Adalat AI",
+  "description": "Adalat AI is an advanced legal intelligence platform for Pakistan, providing AI-powered legal advisory, document analysis, and case law lookup for legal professionals and the public.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": []
+}
